@@ -191,7 +191,7 @@ class TestKalkulatorKredit(unittest.TestCase):
         self.assertEqual(hasil["sisa_bade"], 20_000_000)
         self.assertEqual(hasil["biaya_admin"], 800_000)  # 1% untuk KUM <= 100jt
         self.assertEqual(hasil["biaya_jiwa"], 337_600)
-        self.assertEqual(hasil["biaya_kerugian"], 47_040)  # KUM >= 50jt dibebankan (murni tanpa polis & materai)
+        self.assertEqual(hasil["biaya_kerugian"], 47_040)  # KUM > 25jt dibebankan (murni tanpa polis & materai)
         self.assertEqual(hasil["biaya_sijitu"], 600_000)
         self.assertEqual(hasil["biaya_blokir"], 8_266_666)
         self.assertEqual(hasil["total_biaya"], 1_784_640)

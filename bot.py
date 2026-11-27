@@ -37,6 +37,11 @@ def parse_nominal(text: str) -> Optional[float]:
     if not text:
         return None
     cleaned = text.strip().lower()
+
+    # Tolak nilai negatif: tanda minus sebelumnya ikut ter-strip oleh
+    # regex di bawah sehingga "-10" lolos jadi Rp 10.000.000.
+    if "-" in cleaned:
+        return None
     
     # Handle singkatan 'jt' atau 'juta'
     if "jt" in cleaned or "juta" in cleaned:

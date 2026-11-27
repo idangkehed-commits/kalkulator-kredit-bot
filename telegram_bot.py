@@ -10,6 +10,7 @@ import json
 import logging
 import html
 import threading
+from urllib.parse import unquote
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from datetime import datetime, date
 from typing import Dict, Any, Optional
@@ -54,7 +55,7 @@ WEB_DIR = os.path.join(os.path.dirname(__file__), "web")
 class HealthCheckHandler(BaseHTTPRequestHandler):
     """HTTP handler untuk health check cloud server sekaligus melayani Web App PWA Android (KUR, KUM & KSM)."""
     def do_GET(self):
-        url_path = self.path.split("?")[0]
+        url_path = unquote(self.path.split("?")[0])
         if url_path in ["/", "/index.html", "/app"]:
             filepath = os.path.join(WEB_DIR, "index.html")
             content_type = "text/html; charset=utf-8"
@@ -80,9 +81,27 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
             self.wfile.write(b"Bot Kalkulator Kredit (KUR, KUM & KSM Mandiri) is LIVE 24/7!")
             return
         else:
-            filepath = os.path.join(WEB_DIR, url_path.lstrip("/"))
+            # Keamanan path traversal: resolve path absolut lalu pastikan
+            # tetap berada di dalam WEB_DIR dan ekstensinya diizinkan.
+            # Tanpa ini, GET /../config.json atau /../telegram_bot.py
+            # menyajikan file di luar folder web (token & source code).
+            allowed_exts = {".html", ".js", ".json", ".svg", ".css", ".png", ".ico"}
+            web_root = os.path.realpath(WEB_DIR)
+            filepath = os.path.realpath(os.path.join(web_root, url_path.lstrip("/")))
+            if filepath != web_root and not filepath.startswith(web_root + os.sep):
+                self.send_response(403)
+                self.send_header("Content-type", "text/plain; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b"403 Forbidden")
+                return
             if not os.path.isfile(filepath):
                 filepath = os.path.join(WEB_DIR, "index.html")
+            elif os.path.splitext(filepath)[1].lower() not in allowed_exts:
+                self.send_response(404)
+                self.send_header("Content-type", "text/plain; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b"404 Not Found")
+                return
             if filepath.endswith(".html"):
                 content_type = "text/html; charset=utf-8"
             elif filepath.endswith(".js"):

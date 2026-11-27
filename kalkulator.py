@@ -288,7 +288,7 @@ class ExcelInsuranceReader:
         Menghitung Asuransi Kerugian berdasarkan kalkulator AXA MyBiz Mikro:
         - Syarat pembebanan:
             KUR: di atas 100jt (> 100jt)
-            KUM: di 50jt ke atas (>= 50jt)
+            KUM: di atas 25jt (> 25jt)
         - Basis nilai pertanggungan:
             Mendukung nominal pertanggungan khusus (sum insured / nilai cover objek yang diasuransikan).
             Jika tidak diisi atau 0, default menggunakan limit pengajuan.
