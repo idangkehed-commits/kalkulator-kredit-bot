@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 *.log
 .env
+
+# Environment & secrets - jangan pernah commit
+.env.*
+!.env.example
+!.env.sample
